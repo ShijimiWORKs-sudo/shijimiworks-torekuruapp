@@ -1,0 +1,14 @@
+{
+  "name": "trecru-hensei-lab",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test engine.test.js && node test.cjs",
+    "start": "node server.mjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

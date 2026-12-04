@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>トレクル編成お助けアプリ</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap"><p class="brand">トレクル編成お助けアプリ</p><h1>手持ちから、<br>次の編成を組む。</h1><p>冒険条件と育成状況を照らし合わせて、出撃候補を比較。</p></div></header>
+<main class="wrap"><details id="news"><summary>🔔 お知らせ</summary><div id="posts">取得履歴なし</div></details>
+<nav aria-label="画面切替"><button data-tab="planner">編成</button><button data-tab="box">手持ちボックス</button><button data-tab="quests">攻略データ</button><button data-tab="backup">保存・取込</button></nav>
+<p id="status" role="status"></p>
+<section id="planner">
+<div class="panel"><h2>出撃条件</h2><div class="grid"><label>モード<select id="mode"></select></label><label>攻略データ<select id="questPick"></select></label><label>船<select id="shipPick"></select></label></div><details><summary>育成に使えるアイテム</summary><p>各項目に、手持ちアイテムで上げられるLvの合計を入力します。キャラ固有素材や経験値曲線は手動で換算してください。</p><form id="items" class="grid"></form></details><button class="primary" id="run">編成を組む</button></div>
+<details class="panel"><summary>ガープからの挑戦｜GameWith編成例を手持ちと照合</summary><label>対象クエスト・条件<select id="guideSelect"></select></label><div id="guideTeams"></div></details>
+<details class="panel"><summary>通常冒険の船長Tier</summary><p>11月14日版の上位抜粋・12月4日確認</p><p><b>SS</b> ロキ（世界を終わらせる“太陽の神”）、ルフィ＆ゾロ（鍵狙う船長と右腕）、ルフィ＆ボニー</p><p><b>S</b> スコッパー・ギャバン、心属性ギア5ルフィ、軍子宮、イム（虚の玉座に坐す者）、赤髪のシャンクス、シャムロック聖</p><a href="https://www.gaming.kyuzitu.net/onepiecetreasurecruise/saikyokyara-ranking/">評価の出典</a></details><div id="results" aria-live="polite"></div>
+</section>
+<section id="box" hidden>
+<div class="panel"><h2>ボックス動画を確認</h2><p>1画面につき約3秒停止し、前画面の1行程度を残しながらゆっくり送ってください。詳細画面も約3秒録画してください。停止画面を切り出し、下のフォームで図鑑番号・レベルを登録できます。</p><input type="file" id="videoFile" accept="video/*"><video id="video" controls playsinline hidden></video><div id="videoTools" hidden><button id="prevFrame">−0.5秒</button> <button id="nextFrame">＋0.5秒</button> <button id="capture">確認用に切り出す</button></div><canvas id="frame" hidden></canvas><div id="ocrTools" hidden><button id="ocr">文字を読み取る</button><label>読み取り結果（手動で確認・転記）<textarea id="ocrText" readonly></textarea></label></div></div>
+<div class="panel"><h2>キャラを登録・編集</h2><label>登録済みキャラ<select id="unitPick"></select></label><form id="unitForm"><div class="grid" id="unitFields"></div><details><summary>海賊祭・サポート・タップ条件</summary><div class="grid" id="extraFields"></div></details><button class="primary">キャラを保存</button> <button type="button" class="secondary" id="deleteUnit">このキャラを削除</button></form></div>
+<div class="panel"><h2>船を登録・編集</h2><label>登録済みの船<select id="shipEdit"></select></label><form id="shipForm"><div class="grid" id="shipFields"></div><button class="primary">船を保存</button></form></div>
+</section>
+<section id="quests" hidden>
+<div class="panel"><h2>攻略情報を確認</h2><p>モードとイベント名を選び、公式告知・攻略記事・Xで編成やボス情報を確認できます。</p><label>検索するイベント・ボス名<input id="query"></label><div class="links" id="sources"></div></div>
+<div class="panel"><h2>攻略データを登録・編集</h2><label>登録済みの攻略データ<select id="questEdit"></select></label><form id="questForm"><div class="grid" id="questFields"></div><details><summary>育成必須条件・強化倍率・タップ戦の設定</summary><label>育成条件（JSON）<textarea name="rules" placeholder='{"1234":{"level":"MAX","potential":5}}'></textarea></label><label>攻撃・スロット・属性相性・条件付き・基礎攻撃強化（JSON）<textarea name="buffs" placeholder='{"attack":{"value":2.5,"classes":"自由"},"slot":{"value":2.25}}'></textarea></label><label>チェイン（JSON）<textarea name="chain" placeholder='{"step":0.3,"cap":4}'></textarea></label><label>借りるフレンド（JSON、任意）<textarea name="friend" placeholder='{"id":"F1","name":"フレンド","group":"キャラ名","atk":2000,"type":"QCK","multiplier":5,"slot":"matching"}'></textarea></label></details><button class="primary">攻略データを保存</button></form></div>
+</section>
+<section id="backup" hidden>
+<div class="panel"><h2>バックアップ</h2><p>アプリはこのブラウザにデータを保存します。別の端末へ移す場合はJSONを書き出してください。</p><button class="primary" id="export">JSONを書き出す</button><label>JSONを読み込む<input type="file" id="import" accept=".json,application/json"></label></div>
+<div class="panel"><h2>動作を試す</h2><p>架空のキャラと攻略条件を使って、育成不足、交代候補、サポート、タップ順を確認できます。現在のデータがある場合は、先に書き出してください。</p><button id="demo">サンプルを追加</button></div>
+</section>
+<button data-tab="box">ボックス取り込み</button></main>
+<footer class="wrap">非公式の編成支援ツール</footer>
+<script src="engine.js"></script><script src="guides.js"></script><script src="app.js"></script>
+</html>
