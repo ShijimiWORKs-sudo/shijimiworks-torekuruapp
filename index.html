@@ -9,6 +9,7 @@
 <header><div class="wrap"><p class="brand">トレクル編成お助けアプリ</p><h1>手持ちから、<br>次の編成を組む。</h1><p>冒険条件と育成状況を照らし合わせて、出撃候補を比較。</p></div></header>
 <main class="wrap"><div class="panel"><h2>DOMiNiKA Web試用版</h2><p>非公式の手動入力・編成支援ツールです。BOXや動画は端末内で処理し、自動送信しません。各編成候補の「Discordで共有」から、選択した候補の共有文だけを確認・コピーできます。ログイン不要。OCR・攻略記事データ・公式X自動取得は提供していません。保存・取込から定期的にJSONをバックアップしてください。推定火力は参考値です。</p></div><details id="news"><summary>🔔 お知らせ</summary><div id="posts">取得履歴なし</div></details>
 <nav aria-label="画面切替"><button data-tab="planner">編成</button><button data-tab="box">手持ちボックス</button><button data-tab="quests">攻略データ</button><button data-tab="backup">保存・取込</button></nav>
+<p><a href="https://dominika-news-relay.shijimiworks-takaki.workers.dev/calendar" target="_blank" rel="noopener noreferrer">📅 DOMiNiKA イベントカレンダー（月間・週間）</a></p>
 <p id="status" role="status"></p>
 <section id="planner">
 <div class="panel"><h2>出撃条件</h2><div class="grid"><label>モード<select id="mode"></select></label><label>攻略データ<select id="questPick"></select></label><label>船<select id="shipPick"></select></label></div><details><summary>育成に使えるアイテム</summary><p>各項目に、手持ちアイテムで上げられるLvの合計を入力します。キャラ固有素材や経験値曲線は手動で換算してください。</p><form id="items" class="grid"></form></details><button class="primary" id="run">編成を組む</button></div>
