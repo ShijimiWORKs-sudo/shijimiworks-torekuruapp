@@ -1,20 +1,22 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>トレクル編成お助けアプリ</title>
 <link rel="stylesheet" href="style.css">
 <header><div class="wrap"><p class="brand">トレクル編成お助けアプリ</p><h1>手持ちから、<br>次の編成を組む。</h1><p>冒険条件と育成状況を照らし合わせて、出撃候補を比較。</p></div></header>
-<main class="wrap"><details id="news"><summary>🔔 お知らせ</summary><div id="posts">取得履歴なし</div></details>
+<main class="wrap"><div class="panel"><h2>DOMiNiKA Web試用版</h2><p>非公式の手動入力・編成支援ツールです。BOXや動画は端末内で処理し、外部には送信しません。ログイン不要。OCR・攻略記事データ・公式X自動取得は提供していません。保存・取込から定期的にJSONをバックアップしてください。推定火力は参考値です。</p></div><details id="news"><summary>🔔 お知らせ</summary><div id="posts">取得履歴なし</div></details>
 <nav aria-label="画面切替"><button data-tab="planner">編成</button><button data-tab="box">手持ちボックス</button><button data-tab="quests">攻略データ</button><button data-tab="backup">保存・取込</button></nav>
 <p id="status" role="status"></p>
 <section id="planner">
 <div class="panel"><h2>出撃条件</h2><div class="grid"><label>モード<select id="mode"></select></label><label>攻略データ<select id="questPick"></select></label><label>船<select id="shipPick"></select></label></div><details><summary>育成に使えるアイテム</summary><p>各項目に、手持ちアイテムで上げられるLvの合計を入力します。キャラ固有素材や経験値曲線は手動で換算してください。</p><form id="items" class="grid"></form></details><button class="primary" id="run">編成を組む</button></div>
-<details class="panel"><summary>ガープからの挑戦｜GameWith編成例を手持ちと照合</summary><label>対象クエスト・条件<select id="guideSelect"></select></label><div id="guideTeams"></div></details>
-<details class="panel"><summary>通常冒険の船長Tier</summary><p>11月14日版の上位抜粋・12月4日確認</p><p><b>SS</b> ロキ（世界を終わらせる“太陽の神”）、ルフィ＆ゾロ（鍵狙う船長と右腕）、ルフィ＆ボニー</p><p><b>S</b> スコッパー・ギャバン、心属性ギア5ルフィ、軍子宮、イム（虚の玉座に坐す者）、赤髪のシャンクス、シャムロック聖</p><a href="https://www.gaming.kyuzitu.net/onepiecetreasurecruise/saikyokyara-ranking/">評価の出典</a></details><div id="results" aria-live="polite"></div>
+
+<div id="results" aria-live="polite"></div>
 </section>
 <section id="box" hidden>
-<div class="panel"><h2>ボックス動画を確認</h2><p>1画面につき約3秒停止し、前画面の1行程度を残しながらゆっくり送ってください。詳細画面も約3秒録画してください。停止画面を切り出し、下のフォームで図鑑番号・レベルを登録できます。</p><input type="file" id="videoFile" accept="video/*"><video id="video" controls playsinline hidden></video><div id="videoTools" hidden><button id="prevFrame">−0.5秒</button> <button id="nextFrame">＋0.5秒</button> <button id="capture">確認用に切り出す</button></div><canvas id="frame" hidden></canvas><div id="ocrTools" hidden><button id="ocr">文字を読み取る</button><label>読み取り結果（手動で確認・転記）<textarea id="ocrText" readonly></textarea></label></div></div>
+<div class="panel"><h2>ボックス動画を確認</h2><p>1画面につき約3秒停止し、前画面の1行程度を残しながらゆっくり送ってください。詳細画面も約3秒録画してください。停止画面を切り出し、下のフォームで図鑑番号・レベルを登録できます。</p><input type="file" id="videoFile" accept="video/*"><video id="video" controls playsinline hidden></video><div id="videoTools" hidden><button id="prevFrame">−0.5秒</button> <button id="nextFrame">＋0.5秒</button> <button id="capture">確認用に切り出す</button></div><canvas id="frame" hidden></canvas><div id="ocrTools" hidden><button id="ocr" disabled>OCRはWeb試用版では利用できません</button><label>読み取り結果（手動で確認・転記）<textarea id="ocrText" readonly></textarea></label></div></div>
 <div class="panel"><h2>キャラを登録・編集</h2><label>登録済みキャラ<select id="unitPick"></select></label><form id="unitForm"><div class="grid" id="unitFields"></div><details><summary>海賊祭・サポート・タップ条件</summary><div class="grid" id="extraFields"></div></details><button class="primary">キャラを保存</button> <button type="button" class="secondary" id="deleteUnit">このキャラを削除</button></form></div>
 <div class="panel"><h2>船を登録・編集</h2><label>登録済みの船<select id="shipEdit"></select></label><form id="shipForm"><div class="grid" id="shipFields"></div><button class="primary">船を保存</button></form></div>
 </section>
@@ -28,5 +30,5 @@
 </section>
 <button data-tab="box">ボックス取り込み</button></main>
 <footer class="wrap">非公式の編成支援ツール</footer>
-<script src="engine.js"></script><script src="guides.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="app.js"></script>
 </html>

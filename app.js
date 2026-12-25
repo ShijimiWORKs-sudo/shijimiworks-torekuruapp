@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const {modes,types,optimize} = OPTC;
-const key = 'optc-workbench-v1';
+const key = 'dominika-web-beta-v1';
 const empty = () => ({version:1,box:[],quests:[],ships:[],items:{}});
 let state = empty();
 const status = message => $('status').textContent = message;
@@ -212,19 +212,7 @@ $('capture').onclick=()=>{
   if(!v.videoWidth)return;
   v.pause();c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.hidden=false;$('ocrTools').hidden=false;$('ocrText').value='';
 };
-$('ocr').onclick=async()=>{
-  if(location.protocol==='file:'){status('文字認識には server.py でアプリを起動してください。');return;}
-  const button=$('ocr');
-  button.disabled=true;
-  $('ocrText').value='読み取り中…';
-  try {
-    const frame=await new Promise(resolve=>$('frame').toBlob(resolve,'image/png'));
-    const response=await fetch('/ocr',{method:'POST',headers:{'Content-Type':'image/png'},body:frame});
-    if(!response.ok)throw Error('文字認識を実行できません。Tesseractのインストールと動画形式をご確認ください。');
-    $('ocrText').value=(await response.text()).trim()||'文字を検出できませんでした。';
-  } catch(error){$('ocrText').value=error.message;}
-  finally{button.disabled=false;}
-};
+$('ocr').onclick=()=>status('Web試用版ではOCRを利用できません。手動で登録してください。');
 $('export').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='optc-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -243,63 +231,12 @@ $('import').onchange=async()=>{
   } catch(error){status(error.message);} finally{$('import').value='';}
 };
 
-document.querySelector('#news').ontoggle = async function () {
+document.querySelector('#news').ontoggle = function () {
   if (!this.open) return;
   const list = document.querySelector('#posts');
-  try {
-    const response = await fetch('news.json', {cache:'no-store'});
-    if (!response.ok) throw Error();
-    const data = await response.json();
-    list.textContent = '最終成功 ' + new Date(data.updated).toLocaleString('ja-JP');
-    for (const post of data.posts) {
-      const link = document.createElement('a');
-      link.href = 'https://x.com/ONEPIECE_trecru/status/' + encodeURIComponent(post.id);
-      link.textContent = post.text;
-      list.append(document.createElement('br'), link);
-    }
-  } catch { list.textContent = '公式Xは未取得です。取得設定を確認してください。'; }
+  const link = document.createElement('a');
+  link.href = 'https://optc-ww.channel.or.jp/news/';
+  link.target = '_blank'; link.rel = 'noopener noreferrer';
+  link.textContent = '公式サイトで最新情報を確認';
+  list.replaceChildren(link);
 };
-
-function renderGuideTeams() {
-  const guide = globalThis.garpGuides?.[$('guideSelect').selectedIndex];
-  if (!guide) return;
-  const owned = new Map(state.box.map(card=>[String(card.id),card]));
-  const lookup = id => owned.get(id)?.name || 'No.'+id;
-  const ranked = guide.teams.map(team=>{
-    const slots = team.cards.slice(0,5);
-    const missing = slots.filter(id=>!owned.has(id));
-    const known = slots.map(id=>owned.get(id)).filter(Boolean);
-    const legal = OPTC.validTeams([known]);
-    return {team,missing,legal};
-  }).sort((a,b)=>Number(b.legal)-Number(a.legal)||a.missing.length-b.missing.length);
-  const container = $('guideTeams');
-  container.innerHTML = '<p><a target="_blank" rel="noopener" href="'+escape(guide.url)+'">GameWithで配置・必殺発動者・詳細手順を確認</a></p>';
-  if (!ranked.length) container.append('編成表の形式を確認中です。');
-  for (const {team,missing,legal} of ranked) {
-    const details = document.createElement('details');
-    const summary = document.createElement('summary');
-    summary.textContent = team.title+' ｜ '+(!legal?'構成員の重複または未確認':missing.length?'手持ち不足 '+missing.length+'枠':'自陣5枠所持');
-    details.append(summary);
-    const lines = ['自陣（掲載順） '+team.cards.slice(0,5).map(lookup).join('、'),
-      'フレンド '+lookup(team.cards[5])+'（借用可否を確認）',
-      '船 '+(team.ship || '原典確認')];
-    if (team.ship) {
-      const registered = state.ships.find(ship => ship.name === team.ship);
-      lines.push(registered ? '船名一致。必要Lvは原典で確認' : '登録船に同名なし。船効果を確認');
-    }
-    const support = team.support.map(id => lookup(id)+(owned.has(id) ? '（所持）' : '（BOX未登録）'));
-    lines.push('掲載サポート '+(support.join('、') || '原典確認'));
-    if (missing.length) lines.push('BOX未登録 '+missing.map(lookup).join('、'));
-    lines.push('階別の操作種別（対象・発動順は原典参照）', ...team.steps.map(([stage,actions])=>stage+'　'+actions.join('・')));
-    for (const line of lines) {
-      const p=document.createElement('p'); p.textContent=line; details.append(p);
-    }
-    container.append(details);
-  }
-}
-if (globalThis.garpGuides) {
-  $('guideSelect').innerHTML=garpGuides.map((g,i)=>option(i,g.group+' '+g.variant)).join('');
-  $('guideSelect').onchange=renderGuideTeams;
-  $('guideSelect').closest('details').ontoggle=renderGuideTeams;
-  renderGuideTeams();
-}
