@@ -35,4 +35,8 @@ small{display:block;color:#43585c}
 table{width:100%;border-collapse:collapse;margin:.5rem 0;text-align:left}
 th,td{border-bottom:1px solid var(--border);padding:.4rem .2rem}
 footer{padding:1rem 0 2rem;color:#4e6566}
+.share-panel{margin-top:1rem;border-top:1px solid var(--border);padding-top:.8rem}
+.share-panel .share-text{font:inherit;line-height:1.5;resize:vertical;min-height:12rem;overflow-wrap:anywhere}
+.share-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin:.75rem 0}
+.share-feedback{min-height:1.4em}
 body{background:#fff4df} h1,h2,.brand{font-family:"Yu Gothic","Meiryo",sans-serif} nav button:nth-child(2){background:#ffdbcb;color:#39271d} nav button:nth-child(3){background:#cff0df;color:#20362c} nav button:nth-child(4){background:#e8dcff;color:#372c44}

@@ -129,7 +129,42 @@ function demo() {
 }
 const number=value=>Math.round(value).toLocaleString('ja-JP');
 const safeURL=value=>{try {const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:'';}catch{return '';}};
-function renderResult(result,index,quest) {
+// Only the selected result is included. Never expose the whole BOX or post
+// automatically; the player reviews the text and decides where to paste it.
+const discordChannel='https://discord.com/channels/1585872320034115666/1585918934937239573';
+function shareValue(value,limit=65) {
+  const text=String(value??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/@/g,'＠').replace(/[<>]/g,c=>c==='<'?'＜':'＞').replace(/[\\`*_~|]/g,c=>'\\'+c).trim();
+  return Array.from(text).slice(0,limit).join('')+(Array.from(text).length>limit?'…':'');
+}
+function formatShare(result,index,quest,ship) {
+  const rumble=quest.mode.startsWith('rumble');
+  const condition=result.blocked?'育成・編成条件不足':result.unmet.length?'未対策あり':result.needs.length?'要育成':'登録条件を満たす';
+  const sample=String(quest.id).startsWith('demo-');
+  const lines=[`【DOMiNiKA｜編成共有${sample?'・架空サンプル':''}】`,`${shareValue(modes[quest.mode])}／${shareValue(quest.name)}｜候補${index+1}`,
+    `判定：${condition}`,
+    rumble?`海賊祭コスト：${number(result.cost)}${quest.costCap?'／'+number(quest.costCap):''}（勝率は未計算）`:
+      `推定火力：${result.total<0?'タップ順の条件が競合':number(result.total)+' ダメージ'}`,
+    ...(rumble?[]:[`船：${ship?shareValue(ship.name):'未指定'}`]),
+    '', '■ 編成'];
+  result.team.forEach((u,i)=>{
+    const role=rumble?'枠'+(i+1):i===0?'船長':i===1?'フレンド':'船員'+(i-1);
+    const support=result.support.find(s=>s.unit===u.id)?.support;
+    lines.push(`${role}：${shareValue(u.name)}${support?'（サポート：'+shareValue(support.name,30)+'）':''}`);
+  });
+  if(result.unmet.length) lines.push('', '■ 未対策：'+shareValue(result.unmet.join('、'),160));
+  if(result.needs.length){
+    lines.push('', '■ 育成・条件不足');
+    result.needs.slice(0,8).forEach(n=>{const unit=result.team.find(u=>u.id===n.id);lines.push(`${unit?shareValue(unit.name,24):n.id==='ship'?'船':'条件'}：${shareValue(n.label||'必要Lv',20)} ${shareValue(n.target??'要確認',15)}${n.missing==null?'（現在値等未登録）':'（あと '+number(n.missing)+'）'}`);});
+    if(result.needs.length>8) lines.push('ほか '+(result.needs.length-8)+' 件');
+  }
+  if(result.hits.length)lines.push('', '■ タップ順：'+result.hits.map((h,i)=>`${i+1}.${shareValue(h.name,24)}`).join(' → '));
+  const footer='\n\n※入力値からの概算です。実際のゲームで編成・攻略を確認してください。'+(sample?' この結果は架空データの動作例です。':'');
+  const body=lines.join('\n');
+  if(body.length+footer.length<=1800)return body+footer;
+  let shortBody='';for(const line of lines){if((shortBody+line+'\n（以下省略）'+footer).length>1800)break;shortBody+=line+'\n';}
+  return shortBody+'（以下省略）'+footer;
+}
+function renderResult(result,index,quest,ship) {
   const rumble=quest.mode.startsWith('rumble');
   const title=result.blocked?'育成・編成条件不足':result.unmet.length?'未対策あり':result.needs.length?'要育成':'登録条件を満たす';
   const cards=result.team.map((u,i)=>{
@@ -156,8 +191,16 @@ function renderResult(result,index,quest) {
     '<div class="cards">'+cards+'</div>'+
     (result.hits.length?'<details '+(index===0?'open':'')+'><summary>タップ順 · 全員 PERFECT</summary><table><thead><tr><th>順</th><th>キャラ</th><th>チェイン</th><th>推定火力</th></tr></thead><tbody>'+
       result.hits.map((hit,i)=>'<tr><td>'+(i+1)+'</td><td>'+escape(hit.name)+'</td><td>'+hit.chain.toFixed(2)+'</td><td>'+number(hit.damage)+'</td></tr>').join('')+'</tbody></table></details>':'')+
-    (source?'<p><a target="_blank" rel="noopener noreferrer" href="'+escape(source)+'">攻略出典</a> · 確認日 '+escape(quest.checked||'未入力')+(stale?' ／ 7日以上経過。現行ボスの条件を確認してください。':'')+'</p>':'')+'</article>';
+    (source?'<p><a target="_blank" rel="noopener noreferrer" href="'+escape(source)+'">攻略出典</a> · 確認日 '+escape(quest.checked||'未入力')+(stale?' ／ 7日以上経過。現行ボスの条件を確認してください。':'')+'</p>':'')+
+    '<details class="share-panel"><summary>Discordで共有</summary><p>この候補だけの共有文です。内容を確認してからコピーし、Discordで貼り付けて送信してください。BOX全体やアカウント情報は含みません。</p><label>共有文<textarea class="share-text" readonly rows="10">'+escape(formatShare(result,index,quest,ship))+'</textarea></label><div class="share-actions"><button type="button" class="copy-share">共有文をコピー</button><a href="'+discordChannel+'" target="_blank" rel="noopener noreferrer">編成アプリチャンネルを開く</a></div><small class="share-feedback" role="status"></small></details></article>';
 }
+// Fallback for older/insecure browsers: select the preview for manual copy.
+$('results').addEventListener('click',async event=>{
+  const button=event.target.closest('.copy-share');if(!button)return;
+  const panel=button.closest('.share-panel'), preview=panel.querySelector('.share-text'), feedback=panel.querySelector('.share-feedback');
+  try{await navigator.clipboard.writeText(preview.value);feedback.textContent='共有文をコピーしました。Discordに貼り付けて送信してください。';}
+  catch{preview.focus();preview.select();feedback.textContent='自動コピーに対応していません。選択された共有文を手動でコピーしてください。';}
+});
 function run() {
   const quest=state.quests.find(q=>q.id===$('questPick').value);
   if(!quest) { status('攻略データを選択してください。');return; }
@@ -168,7 +211,7 @@ function run() {
     $('results').innerHTML=result.length?
       '<p>'+ (quest.mode.startsWith('rumble')?'対策・コスト・登録戦闘力で評価。勝率と戦闘進行は未計算。':
       '登録値に基づくボス1ターンの概算。育成後のATK、共闘相手の行動、特殊な必殺効果は手動で反映してください。')+
-      '</p>'+result.map((r,i)=>renderResult(r,i,quest)).join(''):
+      '</p>'+result.map((r,i)=>renderResult(r,i,quest,ship)).join(''):
       '<div class="panel">指定条件で編成人数を満たす候補がありません。キャラの登録値と制限を確認してください。</div>';
     status(result.length?'候補 '+result.length+' 件':'');
   } catch(error) { status('計算できませんでした。'+error.message); }
