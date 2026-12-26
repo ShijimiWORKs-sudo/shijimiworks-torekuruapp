@@ -46,7 +46,7 @@
   function supports(team, pool, quest, needs) {
     const tags = split(quest.gimmicks);
     let states = [{ chosen:[], ids:[], covered:[], buff:0 }];
-    for (const unit of team.filter(u=>!u.guest)) {
+    for (const unit of team.filter((unit,index)=>index!==1 && !unit.guest)) {
       const eligible = pool.filter(s => s.id !== unit.id && !team.some(t => t.id === s.id || conflicts(t,s)) &&
         (!s.supportStage || s.supportStage === (quest.stage || 'ボス戦')) &&
         (split(s.supportFor).includes(unit.id) || split(s.supportGroups).includes(unit.group)) &&
@@ -149,7 +149,7 @@
     const width = 26;
     for (const captain of leaders) {
       const friends = rumble ? [null] : quest.friend ?
-        [quest.friend].filter(u=>u.group && !conflicts(u,captain) && matches(u,quest)).map(u=>({...u,guest:true})) : leaders.filter(u=>!conflicts(u,captain));
+        [quest.friend].filter(u=>u.group && !excluded.includes(u.id) && !conflicts(u,captain) && matches(u,quest)).map(u=>({...u,guest:true})) : leaders.filter(u=>!conflicts(u,captain));
       for (const friend of friends) {
         let beam = [{ team:rumble ? [] : [captain,friend], index:0, score:[0,0,0,0,0] }];
         while (beam.length && beam[0].team.length < size) {
@@ -179,7 +179,7 @@
     }
     const ranked = [...teams.values()].sort(compare);
     return ranked.slice(0,limit).map(result=>({...result, alternatives:result.team.map((u,i)=>{
-      if(u.guest || !result.needs.some(r=>r.id===u.id)) return [];
+      if((!rumble && i===1) || u.guest || !result.needs.some(r=>r.id===u.id)) return [];
       return possible.filter(replacement=>replacement.id!==u.id && !result.team.some((t,j)=>i!==j&&conflicts(t,replacement)))
         .map(replacement=>({replacement,result:evaluate(result.team.map((t,j)=>i===j?replacement:t),quest,ship,box,items,rumble)}))
         .filter(option=>!option.result.needs.some(r=>r.id===option.replacement.id) &&

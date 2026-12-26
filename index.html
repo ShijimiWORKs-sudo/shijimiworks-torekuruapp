@@ -4,32 +4,38 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>トレクル編成お助けアプリ</title>
+<meta name="description" content="海賊同盟DOMiNiKAの非公式編成ラボ。手持ちの一味とタップ順を検討し、詰まった階をDiscordで相談できます。架空の絆決戦を登録なしで体験。">
+<title>DOMiNiKA｜トレクル編成ラボ</title>
 <link rel="stylesheet" href="style.css">
-<header><div class="wrap"><p class="brand">トレクル編成お助けアプリ</p><h1>手持ちから、<br>次の編成を組む。</h1><p>冒険条件と育成状況を照らし合わせて、出撃候補を比較。</p></div></header>
-<main class="wrap"><div class="panel"><h2>DOMiNiKA Web試用版</h2><p>非公式の手動入力・編成支援ツールです。BOXや動画は端末内で処理し、自動送信しません。各編成候補の「Discordで共有」から、選択した候補の共有文だけを確認・コピーできます。ログイン不要。OCR・攻略記事データ・公式X自動取得は提供していません。保存・取込から定期的にJSONをバックアップしてください。推定火力は参考値です。</p></div><details id="news"><summary>🔔 お知らせ</summary><div id="posts">取得履歴なし</div></details>
+<header><div class="wrap"><p class="brand">DOMiNiKA 海賊同盟</p><h1>トレクル編成ラボ</h1><p>手持ちで組める一味を探す。詰まった階は、同盟の仲間に相談する。</p></div></header>
+<main class="wrap"><div class="panel welcome"><h2>編成を試す</h2><p>架空の絆決戦で、船長・サポート・タップ順まで確認できます。お試しは自分のBOXに保存されません。</p>
+<div class="share-actions"><button id="demo" class="primary">サンプル編成を見る</button><button id="startBox">手持ちを登録する</button></div></div><details id="news"><summary>🔔 お知らせ</summary><div id="posts">取得履歴なし</div></details>
 <nav aria-label="画面切替"><button data-tab="planner">編成</button><button data-tab="box">手持ちボックス</button><button data-tab="quests">攻略データ</button><button data-tab="backup">保存・取込</button></nav>
 <p><a href="https://dominika-news-relay.shijimiworks-takaki.workers.dev/calendar" target="_blank" rel="noopener noreferrer">📅 DOMiNiKA イベントカレンダー（月間・週間）</a></p>
 <p id="status" role="status"></p>
 <section id="planner">
-<div class="panel"><h2>出撃条件</h2><div class="grid"><label>モード<select id="mode"></select></label><label>攻略データ<select id="questPick"></select></label><label>船<select id="shipPick"></select></label></div><details><summary>育成に使えるアイテム</summary><p>各項目に、手持ちアイテムで上げられるLvの合計を入力します。キャラ固有素材や経験値曲線は手動で換算してください。</p><form id="items" class="grid"></form></details><button class="primary" id="run">編成を組む</button></div>
+<div id="conditions" class="panel"><h2>出撃条件</h2><div class="grid"><label>モード<select id="mode"></select></label><label>攻略データ<select id="questPick"></select></label><label>船<select id="shipPick"></select></label></div><details><summary>育成に使えるアイテム</summary><p>各項目に、手持ちアイテムで上げられるLvの合計を入力します。キャラ固有素材や経験値曲線は手動で換算してください。</p><form id="items" class="grid"></form></details><button class="primary" id="run">編成を組む</button></div>
 
+<div id="demoNotice" class="panel" hidden><strong>架空の絆決戦 · お試し編成</strong> <button id="endDemo">自分の編成に戻る</button></div>
+<details class="panel share-panel" id="consult"><summary>候補が組めないときも、同盟に相談する</summary>
+<label>冒険・ボス名<input id="consultQuest" maxlength="65" placeholder="例：絆決戦 VS ビビ＆レベッカ"></label>
+<label>詰まった階や相談したいこと<textarea id="consultNote" maxlength="400" placeholder="例：3階でイムの必殺があと2ターン。船か船員を替えて間に合わせたいです。"></textarea></label>
+<label>Discordに貼る相談文<textarea class="share-text" readonly rows="5"></textarea></label>
+<div class="share-actions"><button type="button" class="copy-share" disabled>相談文をコピー</button><a class="channel" target="_blank" rel="noopener noreferrer">編成アプリチャンネルを開く</a></div><small class="share-feedback" role="status"></small></details>
 <div id="results" aria-live="polite"></div>
 </section>
 <section id="box" hidden>
 <div class="panel"><h2>ボックス動画を確認</h2><p>1画面につき約3秒停止し、前画面の1行程度を残しながらゆっくり送ってください。詳細画面も約3秒録画してください。停止画面を切り出し、下のフォームで図鑑番号・レベルを登録できます。</p><input type="file" id="videoFile" accept="video/*"><video id="video" controls playsinline hidden></video><div id="videoTools" hidden><button id="prevFrame">−0.5秒</button> <button id="nextFrame">＋0.5秒</button> <button id="capture">確認用に切り出す</button></div><canvas id="frame" hidden></canvas><div id="ocrTools" hidden><button id="ocr" disabled>OCRはWeb試用版では利用できません</button><label>読み取り結果（手動で確認・転記）<textarea id="ocrText" readonly></textarea></label></div></div>
-<div class="panel"><h2>キャラを登録・編集</h2><label>登録済みキャラ<select id="unitPick"></select></label><form id="unitForm"><div class="grid" id="unitFields"></div><details><summary>海賊祭・サポート・タップ条件</summary><div class="grid" id="extraFields"></div></details><button class="primary">キャラを保存</button> <button type="button" class="secondary" id="deleteUnit">このキャラを削除</button></form></div>
+<div class="panel"><h2>キャラを登録・編集</h2><p>まず図鑑番号、表示名、キャラ名、構成員IDを入力します。構成員IDは同じ人物に同じ名前を使い、ダブルキャラなら「ルフィ,ゾロ」のように全員分を入れてください。編成候補には基礎ATK（海賊祭は戦闘力）も必要です。</p><label>登録済みキャラ<select id="unitPick"></select></label><form id="unitForm"><div class="grid" id="unitFields"></div><details><summary>海賊祭・サポート・タップ条件</summary><div class="grid" id="extraFields"></div></details><button class="primary">キャラを保存</button> <button type="button" class="secondary" id="deleteUnit">このキャラを削除</button></form></div>
 <div class="panel"><h2>船を登録・編集</h2><label>登録済みの船<select id="shipEdit"></select></label><form id="shipForm"><div class="grid" id="shipFields"></div><button class="primary">船を保存</button></form></div>
 </section>
 <section id="quests" hidden>
 <div class="panel"><h2>攻略情報を確認</h2><p>モードとイベント名を選び、公式告知・攻略記事・Xで編成やボス情報を確認できます。</p><label>検索するイベント・ボス名<input id="query"></label><div class="links" id="sources"></div></div>
-<div class="panel"><h2>攻略データを登録・編集</h2><label>登録済みの攻略データ<select id="questEdit"></select></label><form id="questForm"><div class="grid" id="questFields"></div><details><summary>育成必須条件・強化倍率・タップ戦の設定</summary><label>育成条件（JSON）<textarea name="rules" placeholder='{"1234":{"level":"MAX","potential":5}}'></textarea></label><label>攻撃・スロット・属性相性・条件付き・基礎攻撃強化（JSON）<textarea name="buffs" placeholder='{"attack":{"value":2.5,"classes":"自由"},"slot":{"value":2.25}}'></textarea></label><label>チェイン（JSON）<textarea name="chain" placeholder='{"step":0.3,"cap":4}'></textarea></label><label>借りるフレンド（JSON、任意）<textarea name="friend" placeholder='{"id":"F1","name":"フレンド","group":"キャラ名","atk":2000,"type":"QCK","multiplier":5,"slot":"matching"}'></textarea></label></details><button class="primary">攻略データを保存</button></form></div>
+<div class="panel"><h2>攻略データを登録・編集</h2><label>登録済みの攻略データ<select id="questEdit"></select></label><form id="questForm"><div class="grid" id="questFields"></div><details><summary>育成必須条件・強化倍率・タップ戦の設定</summary><label>育成条件（JSON）<textarea name="rules" placeholder='{"1234":{"level":"MAX","potential":5}}'></textarea></label><label>攻撃・スロット・属性相性・条件付き・基礎攻撃強化（JSON）<textarea name="buffs" placeholder='{"attack":{"value":2.5,"classes":"自由"},"slot":{"value":2.25}}'></textarea></label><label>チェイン（JSON）<textarea name="chain" placeholder='{"step":0.3,"cap":4}'></textarea></label><label>借りるフレンド（JSON、任意）<textarea name="friend" placeholder='{"id":"F1","memberIds":"キャラ名","name":"フレンド","group":"キャラ名","atk":2000,"type":"QCK","multiplier":5,"slot":"matching"}'></textarea></label></details><button class="primary">攻略データを保存</button></form></div>
 </section>
 <section id="backup" hidden>
 <div class="panel"><h2>バックアップ</h2><p>アプリはこのブラウザにデータを保存します。別の端末へ移す場合はJSONを書き出してください。</p><button class="primary" id="export">JSONを書き出す</button><label>JSONを読み込む<input type="file" id="import" accept=".json,application/json"></label></div>
-<div class="panel"><h2>動作を試す</h2><p>架空のキャラと攻略条件を使って、育成不足、交代候補、サポート、タップ順を確認できます。現在のデータがある場合は、先に書き出してください。</p><button id="demo">サンプルを追加</button></div>
-</section>
-<button data-tab="box">ボックス取り込み</button></main>
-<footer class="wrap">非公式の編成支援ツール</footer>
+</section></main>
+<footer class="wrap">DOMiNiKA Web試用版 · 非公式の編成支援ツール。BOXはこのブラウザに保存されます。共有はコピー後の手動投稿です。</footer>
 <script src="engine.js"></script><script src="app.js"></script>
 </html>
